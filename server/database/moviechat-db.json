@@ -1,0 +1,295 @@
+{
+  "users": [
+    {
+      "id": "local-user",
+      "email": "local@moviechat.dev",
+      "createdAt": "2026-03-19T23:12:21.930Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-0685d90a-0c88-452b-b824-7dc076b36b6c",
+      "userId": "test-user",
+      "title": "find thriller movies",
+      "createdAt": "2026-03-19T23:12:35.350Z",
+      "updatedAt": "2026-03-19T23:12:37.722Z"
+    },
+    {
+      "id": "session-2d8740c9-873c-4576-81aa-ca08c4a4b3b1",
+      "userId": "test-user",
+      "title": "recommend mystery films",
+      "createdAt": "2026-03-19T23:12:38.166Z",
+      "updatedAt": "2026-03-19T23:12:39.988Z"
+    },
+    {
+      "id": "session-be008c52-a3f8-4b8c-a6ea-ccf501b483a3",
+      "userId": "test-user",
+      "title": "psychological thriller",
+      "createdAt": "2026-03-19T23:21:16.696Z",
+      "updatedAt": "2026-03-19T23:21:18.914Z"
+    },
+    {
+      "id": "session-aa2a4643-56cd-41ec-ae75-6d4c2edeadee",
+      "userId": "test-user",
+      "title": "psychological thriller",
+      "createdAt": "2026-03-19T23:24:31.175Z",
+      "updatedAt": "2026-03-19T23:24:34.466Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-e739d728-ad41-4eeb-b596-42757a0cb4e4",
+      "sessionId": "session-0685d90a-0c88-452b-b824-7dc076b36b6c",
+      "role": "user",
+      "content": "find thriller movies",
+      "requestId": "86139d4f-0668-4548-8077-10b2718ba73e",
+      "createdAt": "2026-03-19T23:12:35.718Z"
+    },
+    {
+      "id": "msg-a5ec54fe-54ff-4fb6-ab5f-f92046f252b2",
+      "sessionId": "session-0685d90a-0c88-452b-b824-7dc076b36b6c",
+      "role": "assistant",
+      "content": "I could not find a strong match yet, try refining the prompt.",
+      "payload": {
+        "message": "I could not find a strong match yet, try refining the prompt.",
+        "intent": "movie_search",
+        "movies": [],
+        "uiBlocks": [
+          {
+            "id": "block-movie-list",
+            "type": "movie_list",
+            "title": "Top Matches",
+            "payload": {
+              "movieIds": []
+            }
+          },
+          {
+            "id": "block-actions",
+            "type": "action_row",
+            "title": "Actions",
+            "payload": {
+              "count": 2
+            }
+          }
+        ],
+        "actions": [],
+        "followUps": [
+          "Show trailer",
+          "Save first movie",
+          "Find similar picks"
+        ],
+        "meta": {
+          "requestId": "86139d4f-0668-4548-8077-10b2718ba73e",
+          "durationMs": 1130,
+          "source": "mock",
+          "sessionId": "session-0685d90a-0c88-452b-b824-7dc076b36b6c",
+          "cache": {
+            "hits": 0,
+            "misses": 1
+          }
+        }
+      },
+      "requestId": "86139d4f-0668-4548-8077-10b2718ba73e",
+      "createdAt": "2026-03-19T23:12:37.722Z"
+    },
+    {
+      "id": "msg-8488263d-866a-47ba-ba0a-0055ff62e234",
+      "sessionId": "session-2d8740c9-873c-4576-81aa-ca08c4a4b3b1",
+      "role": "user",
+      "content": "recommend mystery films",
+      "requestId": "ec5e720e-9520-4405-bb01-578d50d4709c",
+      "createdAt": "2026-03-19T23:12:38.753Z"
+    },
+    {
+      "id": "msg-7d557808-b711-4a01-a3c3-f24000df5608",
+      "sessionId": "session-2d8740c9-873c-4576-81aa-ca08c4a4b3b1",
+      "role": "assistant",
+      "content": "I could not find a strong match yet, try refining the prompt.",
+      "payload": {
+        "message": "I could not find a strong match yet, try refining the prompt.",
+        "intent": "recommendation",
+        "movies": [],
+        "uiBlocks": [
+          {
+            "id": "block-movie-list",
+            "type": "movie_list",
+            "title": "Top Matches",
+            "payload": {
+              "movieIds": []
+            }
+          },
+          {
+            "id": "block-actions",
+            "type": "action_row",
+            "title": "Actions",
+            "payload": {
+              "count": 2
+            }
+          }
+        ],
+        "actions": [],
+        "followUps": [
+          "Show trailer",
+          "Save first movie",
+          "Find similar picks"
+        ],
+        "meta": {
+          "requestId": "ec5e720e-9520-4405-bb01-578d50d4709c",
+          "durationMs": 878,
+          "source": "mock",
+          "sessionId": "session-2d8740c9-873c-4576-81aa-ca08c4a4b3b1",
+          "cache": {
+            "hits": 0,
+            "misses": 1
+          }
+        }
+      },
+      "requestId": "ec5e720e-9520-4405-bb01-578d50d4709c",
+      "createdAt": "2026-03-19T23:12:39.988Z"
+    },
+    {
+      "id": "msg-798d6a7a-0144-45ad-a824-71c8723b1782",
+      "sessionId": "session-be008c52-a3f8-4b8c-a6ea-ccf501b483a3",
+      "role": "user",
+      "content": "psychological thriller",
+      "requestId": "33c444aa-0a02-4339-b486-36de82bbc34b",
+      "createdAt": "2026-03-19T23:21:17.488Z"
+    },
+    {
+      "id": "msg-6e2c9aed-6404-44e2-aa85-f639fbbb9db4",
+      "sessionId": "session-be008c52-a3f8-4b8c-a6ea-ccf501b483a3",
+      "role": "assistant",
+      "content": "I could not find a strong match yet, try refining the prompt.",
+      "payload": {
+        "message": "I could not find a strong match yet, try refining the prompt.",
+        "intent": "movie_search",
+        "movies": [],
+        "uiBlocks": [
+          {
+            "id": "block-movie-list",
+            "type": "movie_list",
+            "title": "Top Matches",
+            "payload": {
+              "movieIds": []
+            }
+          },
+          {
+            "id": "block-actions",
+            "type": "action_row",
+            "title": "Actions",
+            "payload": {
+              "count": 2
+            }
+          }
+        ],
+        "actions": [],
+        "followUps": [
+          "Show trailer",
+          "Save first movie",
+          "Find similar picks"
+        ],
+        "meta": {
+          "requestId": "33c444aa-0a02-4339-b486-36de82bbc34b",
+          "durationMs": 832,
+          "source": "mock",
+          "sessionId": "session-be008c52-a3f8-4b8c-a6ea-ccf501b483a3",
+          "cache": {
+            "hits": 0,
+            "misses": 1
+          }
+        }
+      },
+      "requestId": "33c444aa-0a02-4339-b486-36de82bbc34b",
+      "createdAt": "2026-03-19T23:21:18.914Z"
+    },
+    {
+      "id": "msg-37e28baf-e4b7-495a-9a4f-efc316d3be38",
+      "sessionId": "session-aa2a4643-56cd-41ec-ae75-6d4c2edeadee",
+      "role": "user",
+      "content": "psychological thriller",
+      "requestId": "0f9fcbc0-8cf3-4fb5-ba97-8650431a3a66",
+      "createdAt": "2026-03-19T23:24:32.471Z"
+    },
+    {
+      "id": "msg-f5e18936-72f4-47dc-aed5-32910781e59a",
+      "sessionId": "session-aa2a4643-56cd-41ec-ae75-6d4c2edeadee",
+      "role": "assistant",
+      "content": "I could not find a strong match yet, try refining the prompt.",
+      "payload": {
+        "message": "I could not find a strong match yet, try refining the prompt.",
+        "intent": "movie_search",
+        "movies": [],
+        "uiBlocks": [
+          {
+            "id": "block-movie-list",
+            "type": "movie_list",
+            "title": "Top Matches",
+            "payload": {
+              "movieIds": []
+            }
+          },
+          {
+            "id": "block-actions",
+            "type": "action_row",
+            "title": "Actions",
+            "payload": {
+              "count": 2
+            }
+          }
+        ],
+        "actions": [],
+        "followUps": [
+          "Show trailer",
+          "Save first movie",
+          "Find similar picks"
+        ],
+        "meta": {
+          "requestId": "0f9fcbc0-8cf3-4fb5-ba97-8650431a3a66",
+          "durationMs": 2181,
+          "source": "mock",
+          "sessionId": "session-aa2a4643-56cd-41ec-ae75-6d4c2edeadee",
+          "cache": {
+            "hits": 1,
+            "misses": 0
+          }
+        }
+      },
+      "requestId": "0f9fcbc0-8cf3-4fb5-ba97-8650431a3a66",
+      "createdAt": "2026-03-19T23:24:34.466Z"
+    }
+  ],
+  "movies": [],
+  "savedMovies": [],
+  "providerCache": [
+    {
+      "id": "cache-search_movies::find thriller movies",
+      "cacheKey": "search_movies::find thriller movies",
+      "source": "search_movies",
+      "responseJson": [],
+      "status": "success",
+      "expiresAt": "2026-03-19T23:22:36.905Z",
+      "createdAt": "2026-03-19T23:12:36.905Z",
+      "updatedAt": "2026-03-19T23:12:36.905Z"
+    },
+    {
+      "id": "cache-search_movies::recommend mystery films",
+      "cacheKey": "search_movies::recommend mystery films",
+      "source": "search_movies",
+      "responseJson": [],
+      "status": "success",
+      "expiresAt": "2026-03-19T23:22:39.132Z",
+      "createdAt": "2026-03-19T23:12:39.132Z",
+      "updatedAt": "2026-03-19T23:12:39.132Z"
+    },
+    {
+      "id": "cache-search_movies::psychological thriller",
+      "cacheKey": "search_movies::psychological thriller",
+      "source": "search_movies",
+      "responseJson": [],
+      "status": "success",
+      "expiresAt": "2026-03-19T23:31:17.756Z",
+      "createdAt": "2026-03-19T23:21:17.756Z",
+      "updatedAt": "2026-03-19T23:21:17.756Z"
+    }
+  ]
+}
