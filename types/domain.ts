@@ -22,6 +22,8 @@ export interface Trailer {
   platform: "youtube" | "other";
   videoId: string;
   embedUrl: string;
+  watchUrl?: string;
+  shortUrl?: string;
   thumbnailUrl?: string;
 }
 

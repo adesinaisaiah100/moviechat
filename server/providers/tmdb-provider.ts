@@ -188,6 +188,8 @@ export class TmdbMovieProvider implements MovieProvider {
       platform: "youtube",
       videoId: selected.key,
       embedUrl: `https://www.youtube.com/embed/${selected.key}`,
+      watchUrl: `https://www.youtube.com/watch?v=${selected.key}`,
+      shortUrl: `https://youtu.be/${selected.key}`,
       thumbnailUrl: `https://img.youtube.com/vi/${selected.key}/hqdefault.jpg`,
     };
   }

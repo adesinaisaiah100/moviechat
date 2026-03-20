@@ -35,6 +35,8 @@ export const trailerSchema = z.object({
   platform: z.enum(["youtube", "other"]),
   videoId: z.string(),
   embedUrl: z.string().url(),
+  watchUrl: z.string().url().optional(),
+  shortUrl: z.string().url().optional(),
   thumbnailUrl: z.string().url().optional(),
 });
 

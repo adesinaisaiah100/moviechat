@@ -3,10 +3,12 @@ import { classifyIntent } from "@/server/orchestrator/intent";
 import { normalizeOrchestrationResult } from "@/server/orchestrator/normalize";
 import { buildToolPlan } from "@/server/orchestrator/tool-plan";
 import type { MovieProvider } from "@/server/providers/types";
+import { searchYouTubeTrailers } from "@/server/providers/youtube-scrape-provider";
 import { chatResponseSchema, type ChatResponseSchema } from "@/server/schemas/chat";
 import { readThroughCache, type CacheStats } from "@/server/services/cache-service";
 import { getLibrary } from "@/server/services/library-service";
 import { withRetry, withTimeout } from "@/server/utils/resilience";
+import type { Trailer } from "@/types/domain";
 
 interface OrchestratorResult {
   payload: ChatResponseSchema;
@@ -26,11 +28,13 @@ async function executeDeterministicPlan(params: {
   cacheStats: CacheStats;
 }): Promise<{
   movies: Awaited<ReturnType<MovieProvider["searchMovies"]>>;
+  trailers: Trailer[];
   trailer: Awaited<ReturnType<MovieProvider["getTrailer"]>>;
   review: Awaited<ReturnType<MovieProvider["getReviews"]>>;
   availability: Awaited<ReturnType<MovieProvider["getAvailability"]>>;
 }> {
   let movies = [] as Awaited<ReturnType<MovieProvider["searchMovies"]>>;
+  let trailers = [] as Trailer[];
   let trailer = null as Awaited<ReturnType<MovieProvider["getTrailer"]>>;
   let review = null as Awaited<ReturnType<MovieProvider["getReviews"]>>;
   let availability = [] as Awaited<ReturnType<MovieProvider["getAvailability"]>>;
@@ -53,6 +57,20 @@ async function executeDeterministicPlan(params: {
   const primaryMovie = movies[0];
 
   if (primaryMovie && params.planSteps.includes("get_trailer")) {
+    trailers = await withRetry(() =>
+      readThroughCache({
+        source: "search_youtube_trailers",
+        keyParts: [primaryMovie.id, primaryMovie.title, primaryMovie.year, "top3"],
+        ttlMs: 1000 * 60 * 30,
+        stats: params.cacheStats,
+        loader: () =>
+          withTimeout(() => searchYouTubeTrailers({ query: `${primaryMovie.title} ${primaryMovie.year} official trailer`, limit: 3 }), 3500),
+      }),
+    );
+
+    trailer = trailers[0] ?? null;
+
+    if (!trailer) {
     trailer = await withRetry(() =>
       readThroughCache({
         source: "get_trailer",
@@ -62,6 +80,8 @@ async function executeDeterministicPlan(params: {
         loader: () => withTimeout(() => params.provider.getTrailer(primaryMovie.id), 2500),
       }),
     );
+      trailers = trailer ? [trailer] : [];
+    }
   }
 
   if (primaryMovie && params.planSteps.includes("get_reviews")) {
@@ -88,7 +108,7 @@ async function executeDeterministicPlan(params: {
     );
   }
 
-  return { movies, trailer, review, availability };
+  return { movies, trailers, trailer, review, availability };
 }
 
 export async function runChatOrchestrator(
@@ -104,6 +124,7 @@ export async function runChatOrchestrator(
   const cacheStats: CacheStats = { hits: 0, misses: 0 };
 
   let movies = [] as Awaited<ReturnType<MovieProvider["searchMovies"]>>;
+  let trailers = [] as Trailer[];
   let trailer = null as Awaited<ReturnType<MovieProvider["getTrailer"]>>;
   let review = null as Awaited<ReturnType<MovieProvider["getReviews"]>>;
   let availability = [] as Awaited<ReturnType<MovieProvider["getAvailability"]>>;
@@ -208,14 +229,36 @@ export async function runChatOrchestrator(
           }
 
           if (name === "get_trailer") {
-            trailer = await readThroughCache({
-              source: "get_trailer",
-              keyParts: [selectedMovieId],
-              ttlMs: 1000 * 60 * 60,
-              stats: cacheStats,
-              loader: () => provider.getTrailer(selectedMovieId!),
-            });
-            return trailer ?? { message: "No trailer found" };
+            const selectedMovie = movies.find((item) => item.id === selectedMovieId) ?? movies[0];
+
+            trailers =
+              selectedMovie
+                ? await readThroughCache({
+                    source: "search_youtube_trailers",
+                    keyParts: [selectedMovie.id, selectedMovie.title, selectedMovie.year, "top3"],
+                    ttlMs: 1000 * 60 * 30,
+                    stats: cacheStats,
+                    loader: () =>
+                      searchYouTubeTrailers({
+                        query: `${selectedMovie.title} ${selectedMovie.year} official trailer`,
+                        limit: 3,
+                      }),
+                  })
+                : [];
+
+            trailer = trailers[0] ?? null;
+            if (!trailer) {
+              trailer = await readThroughCache({
+                source: "get_trailer",
+                keyParts: [selectedMovieId],
+                ttlMs: 1000 * 60 * 60,
+                stats: cacheStats,
+                loader: () => provider.getTrailer(selectedMovieId!),
+              });
+              trailers = trailer ? [trailer] : [];
+            }
+
+            return trailers.length > 0 ? { count: trailers.length, trailers } : { message: "No trailer found" };
           }
 
           if (name === "get_reviews") {
@@ -262,6 +305,7 @@ export async function runChatOrchestrator(
         cacheStats,
       });
       movies = deterministic.movies;
+      trailers = deterministic.trailers;
       trailer = deterministic.trailer;
       review = deterministic.review;
       availability = deterministic.availability;
@@ -346,7 +390,7 @@ export async function runChatOrchestrator(
         : "I could not find a strong match yet, try refining the prompt."),
     intent: normalized.intent,
     movies: normalized.movies,
-    trailers: normalized.trailer ? [normalized.trailer] : undefined,
+    trailers: trailers.length > 0 ? trailers : normalized.trailer ? [normalized.trailer] : undefined,
     reviews: normalized.review ? [normalized.review] : undefined,
     availability: normalized.availability.length > 0 ? normalized.availability : undefined,
     uiBlocks: [
@@ -363,6 +407,16 @@ export async function runChatOrchestrator(
               type: "review_summary" as const,
               title: "Review Summary",
               payload: { hasReview: true },
+            },
+          ]
+        : []),
+      ...(primaryMovie && (trailers[0]?.watchUrl ?? normalized.trailer?.watchUrl)
+        ? [
+            {
+              id: "block-provider-options",
+              type: "provider_options" as const,
+              title: "Trailer Links",
+              payload: { source: "youtube" },
             },
           ]
         : []),
@@ -386,6 +440,16 @@ export async function runChatOrchestrator(
               action: "watch_trailer" as const,
               movieId: primaryMovie.id,
               url: normalized.trailer.embedUrl,
+            },
+          ]
+        : []),
+      ...(primaryMovie && (trailers[0]?.watchUrl ?? normalized.trailer?.watchUrl)
+        ? [
+            {
+              label: `Watch on YouTube: ${primaryMovie.title}`,
+              action: "open_provider" as const,
+              movieId: primaryMovie.id,
+              url: trailers[0]?.watchUrl ?? normalized.trailer?.watchUrl,
             },
           ]
         : []),

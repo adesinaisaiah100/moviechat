@@ -42,6 +42,8 @@ const mockTrailers: Record<string, Trailer> = {
     platform: "youtube",
     videoId: "znmZoVkCjpI",
     embedUrl: "https://www.youtube.com/embed/znmZoVkCjpI",
+    watchUrl: "https://www.youtube.com/watch?v=znmZoVkCjpI",
+    shortUrl: "https://youtu.be/znmZoVkCjpI",
   },
 };
 
