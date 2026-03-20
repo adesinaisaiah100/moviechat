@@ -97,6 +97,25 @@ Build for production check:
 npm run build
 ```
 
+## Provider Configuration
+
+MovieChat supports multiple movie data adapters via environment variables.
+
+- `MOVIE_PROVIDER=moviebox` uses the Moviebox adapter.
+- If `MOVIE_PROVIDER` is not set to `moviebox`, the app uses TMDB when `TMDB_API_KEY` is present.
+- If neither is configured, the app falls back to the mock provider.
+
+Optional Moviebox settings:
+
+- `MOVIE_PROVIDER_BASE_URL` (default: `https://moviebox.ph`)
+
+Example `.env.local`:
+
+```bash
+MOVIE_PROVIDER=moviebox
+MOVIE_PROVIDER_BASE_URL=https://moviebox.ph
+```
+
 ## Deployment
 - [Vercel Deployment Setup](docs/deployment-vercel.md)
 - [Supabase Migration SQL](supabase/migrations/20260319_moviechat_init.sql)

@@ -3,8 +3,10 @@ import { ensureSession, persistChatMessage } from "@/server/repositories/chat-re
 import type { ChatRequestSchema, ChatResponseSchema } from "@/server/schemas/chat";
 import { runChatOrchestrator } from "@/server/orchestrator/chat-orchestrator";
 import { MockMovieProvider } from "@/server/providers/mock-provider";
+import { MovieboxMovieProvider } from "@/server/providers/moviebox-provider";
 import { TmdbMovieProvider } from "@/server/providers/tmdb-provider";
-import { log, startTimer } from "@/server/utils/logger";
+import { log, serializeError, startTimer } from "@/server/utils/logger";
+import { isOpenRouterConfigured } from "@/server/llm/openrouter";
 
 export async function generateChatResponse(
   request: ChatRequestSchema,
@@ -13,46 +15,79 @@ export async function generateChatResponse(
 ): Promise<ChatResponseSchema> {
   validateServerEnv(process.env);
   const stopTimer = startTimer();
-  const provider = process.env.TMDB_API_KEY ? new TmdbMovieProvider() : new MockMovieProvider();
-  const sessionId = await ensureSession(request.sessionId, userId, request.prompt.slice(0, 70));
+  const providerKey = (process.env.MOVIE_PROVIDER ?? "").trim().toLowerCase();
+  const provider =
+    providerKey === "moviebox"
+      ? new MovieboxMovieProvider()
+      : process.env.TMDB_API_KEY
+        ? new TmdbMovieProvider()
+        : new MockMovieProvider();
 
-  log("info", {
-    requestId,
-    message: "Chat generation started",
-    metadata: { promptLength: request.prompt.length, sessionId },
-  });
+  let sessionId = request.sessionId;
 
-  await persistChatMessage({
-    sessionId,
-    role: "user",
-    content: request.prompt,
-    requestId,
-  });
+  try {
+    sessionId = await ensureSession(request.sessionId, userId, request.prompt.slice(0, 70));
 
-  const orchestration = await runChatOrchestrator(provider, request.prompt, requestId, stopTimer(), userId, sessionId);
-  const response = orchestration.payload;
-  response.meta.sessionId = sessionId;
+    log("info", {
+      requestId,
+      message: "Chat generation started",
+      metadata: {
+        promptLength: request.prompt.length,
+        sessionId,
+        userId,
+        provider: provider.constructor.name,
+        providerKey: providerKey || "default",
+        openRouterConfigured: isOpenRouterConfigured(),
+        tmdbConfigured: Boolean(process.env.TMDB_API_KEY),
+      },
+    });
 
-  await persistChatMessage({
-    sessionId,
-    role: "assistant",
-    content: response.message,
-    payload: response,
-    requestId,
-  });
-
-  log("info", {
-    requestId,
-    message: "Chat generation completed",
-    metadata: {
-      movieCount: response.movies.length,
-      durationMs: response.meta.durationMs,
-      planSteps: orchestration.planSteps,
-      intent: response.intent,
+    await persistChatMessage({
       sessionId,
-      cache: orchestration.cacheStats,
-    },
-  });
+      role: "user",
+      content: request.prompt,
+      requestId,
+    });
 
-  return response;
+    const orchestration = await runChatOrchestrator(provider, request.prompt, requestId, stopTimer(), userId, sessionId);
+    const response = orchestration.payload;
+    response.meta.sessionId = sessionId;
+
+    await persistChatMessage({
+      sessionId,
+      role: "assistant",
+      content: response.message,
+      payload: response,
+      requestId,
+    });
+
+    log("info", {
+      requestId,
+      message: "Chat generation completed",
+      metadata: {
+        movieCount: response.movies.length,
+        durationMs: response.meta.durationMs,
+        planSteps: orchestration.planSteps,
+        intent: response.intent,
+        sessionId,
+        cache: orchestration.cacheStats,
+      },
+    });
+
+    return response;
+  } catch (error) {
+    log("error", {
+      requestId,
+      message: "Chat generation failed",
+      metadata: {
+        sessionId,
+        userId,
+        promptLength: request.prompt.length,
+        provider: provider.constructor.name,
+        error: serializeError(error),
+      },
+    });
+
+    throw error;
+  }
 }

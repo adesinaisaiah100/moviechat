@@ -18,6 +18,30 @@ export function log(level: LogLevel, payload: LogPayload): void {
   console[level === "info" ? "log" : level](JSON.stringify(logData));
 }
 
+export function serializeError(error: unknown): Record<string, unknown> {
+  if (error instanceof Error) {
+    const base: Record<string, unknown> = {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+    };
+
+    if ("cause" in error) {
+      const cause = (error as Error & { cause?: unknown }).cause;
+      if (cause !== undefined) {
+        base.cause = cause instanceof Error ? { name: cause.name, message: cause.message, stack: cause.stack } : cause;
+      }
+    }
+
+    return base;
+  }
+
+  return {
+    message: "Non-Error value thrown",
+    value: error,
+  };
+}
+
 export function startTimer(): () => number {
   const start = performance.now();
   return () => Math.round(performance.now() - start);

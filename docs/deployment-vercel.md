@@ -1,10 +1,9 @@
 # Vercel Deployment Setup
 
-This guide covers production deployment for MovieChat on Vercel with Supabase, OpenRouter, and Upstash.
+This guide covers production deployment for MovieChat on Vercel with Supabase and OpenRouter.
 
 ## 1) Create services
 - Supabase project (database + auth)
-- Upstash Redis database (REST API)
 - OpenRouter account + model access
 - TMDB API key
 
@@ -20,15 +19,15 @@ Set these in Vercel Project Settings -> Environment Variables:
 - `OPENROUTER_API_KEY`
 - `OPENROUTER_MODEL`
 - `OPENROUTER_BASE_URL` (default: `https://openrouter.ai/api/v1`)
+- `MOVIE_PROVIDER` (`moviebox` to enable Moviebox adapter; otherwise TMDB/mock flow is used)
 - `TMDB_API_KEY`
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
 
 Optional fallback envs:
+- `MOVIE_PROVIDER_BASE_URL` (defaults to `https://moviebox.ph`; useful for mirror/domain overrides)
 - `MOVIECHAT_DB_PATH` (local file DB fallback; not recommended for Vercel)
 
 ## 4) Auth token flow
@@ -67,5 +66,5 @@ select tablename, rowsecurity from pg_tables where schemaname = 'public';
 ## 8) Post-deploy verification
 - Chat prompt persists messages and sessions in Supabase
 - Library save/list/delete works per authenticated user
-- Rate limiting reports 429 on sustained burst
+- Rate limiting reports 429 on sustained burst (in-memory by default)
 - Session history sidebar loads from `/api/chat/sessions`
