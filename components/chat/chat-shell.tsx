@@ -2,7 +2,7 @@
 
 import { FormEvent, KeyboardEvent, TouchEvent, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { History, Loader2, MessageSquare, Plus, SendHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, History, Loader2, Plus, SendHorizontal } from "lucide-react";
 
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { TrailerModal } from "@/components/chat/trailer-modal";
@@ -20,6 +20,7 @@ interface TrailerState {
 }
 
 const SESSION_STORAGE_KEY = "moviechat.sessionId";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "moviechat.ui.sidebarCollapsed";
 
 const assistantIntro: TimelineEntry = {
   id: "assistant-intro",
@@ -58,6 +59,7 @@ export function ChatShell() {
   const [isSessionsLoading, setIsSessionsLoading] = useState(false);
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed] = useState(false);
   const pendingIdRef = useRef<string | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -98,6 +100,15 @@ export function ChatShell() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    const persisted = window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
+    setIsDesktopSidebarCollapsed(persisted === "true");
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(isDesktopSidebarCollapsed));
+  }, [isDesktopSidebarCollapsed]);
 
   useEffect(() => {
     let isMounted = true;
@@ -332,7 +343,8 @@ export function ChatShell() {
     }
   }
 
-  const hasOnlyIntro = timeline.length === 1;
+  const visibleTimeline = timeline.filter((entry) => entry.id !== assistantIntro.id);
+  const hasOnlyIntro = visibleTimeline.length === 0;
 
   function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -381,7 +393,7 @@ export function ChatShell() {
 
   return (
     <div
-      className="relative mx-auto flex min-h-screen w-full max-w-7xl gap-4 px-4 py-6 sm:px-8"
+      className="relative flex h-full min-h-0 w-full gap-3 px-3 py-4 sm:px-4"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -395,27 +407,27 @@ export function ChatShell() {
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[86vw] max-w-80 border-r border-white/50 bg-[linear-gradient(170deg,rgba(255,255,255,0.98),rgba(243,250,255,0.95))] p-4 shadow-2xl transition-transform duration-300 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-[86vw] max-w-80 border-r border-white/10 bg-transparent p-4 shadow-2xl backdrop-blur-sm transition-transform duration-300 lg:hidden ${
           isMobileDrawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="inline-flex items-center gap-2">
-            <History size={16} className="text-slate-700" />
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-700">Sessions</p>
+            <History size={16} className="text-white" />
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white">Sessions</p>
           </div>
           <button
             type="button"
             onClick={startNewChat}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/35 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-black/50"
           >
             <Plus size={14} /> New
           </button>
         </div>
 
         <div className="space-y-2 overflow-y-auto pr-1">
-          {isSessionsLoading ? <p className="text-xs text-slate-500">Loading sessions...</p> : null}
-          {sessions.length === 0 && !isSessionsLoading ? <p className="text-xs text-slate-500">No sessions yet.</p> : null}
+          {isSessionsLoading ? <p className="text-xs text-white/70">Loading sessions...</p> : null}
+          {sessions.length === 0 && !isSessionsLoading ? <p className="text-xs text-white/70">No sessions yet.</p> : null}
 
           {sessions.map((session) => {
             const selected = session.id === sessionId;
@@ -426,15 +438,15 @@ export function ChatShell() {
                 onClick={() => void loadSessionHistory(session.id)}
                 className={`w-full rounded-xl border px-3 py-2 text-left transition ${
                   selected
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white/90 text-slate-800 hover:bg-white"
+                    ? "border-white/30 bg-white/10 text-white"
+                    : "border-white/10 bg-black/35 text-white/90 hover:bg-black/50"
                 }`}
               >
                 <p className="line-clamp-1 text-sm font-semibold">{session.title}</p>
-                <p className={`mt-1 line-clamp-2 text-xs ${selected ? "text-slate-200" : "text-slate-500"}`}>
+                <p className={`mt-1 line-clamp-2 text-xs ${selected ? "text-white/90" : "text-white/70"}`}>
                   {session.preview || "No assistant preview yet"}
                 </p>
-                <p className={`mt-1 text-[11px] ${selected ? "text-slate-300" : "text-slate-400"}`}>
+                <p className={`mt-1 text-[11px] ${selected ? "text-white/75" : "text-white/60"}`}>
                   {session.messageCount} msgs - {formatSessionTime(session.updatedAt)}
                 </p>
               </button>
@@ -443,78 +455,130 @@ export function ChatShell() {
         </div>
       </aside>
 
-      <aside className="hidden w-80 flex-col rounded-3xl border border-white/50 bg-[linear-gradient(170deg,rgba(255,255,255,0.95),rgba(243,250,255,0.9))] p-4 shadow-[0_24px_70px_-45px_rgba(8,16,44,0.6)] lg:flex">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="inline-flex items-center gap-2">
-            <History size={16} className="text-slate-700" />
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-700">Sessions</p>
+      <aside
+        className={`hidden flex-col overflow-hidden border-r border-white/10 bg-transparent p-4 transition-all duration-200 lg:flex ${
+          isDesktopSidebarCollapsed ? "w-20" : "w-80"
+        }`}
+      >
+        {isDesktopSidebarCollapsed ? (
+          <div className="mb-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setIsDesktopSidebarCollapsed(false)}
+              aria-label="Expand sessions sidebar"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-black/35 text-white transition hover:bg-black/50"
+            >
+              <ChevronRight size={15} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={startNewChat}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-white"
-          >
-            <Plus size={14} /> New
-          </button>
-        </div>
+        ) : (
+          <div className="mb-3 flex items-center justify-between">
+            <div className="inline-flex items-center gap-2">
+              <History size={16} className="text-white" />
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white">Sessions</p>
+            </div>
 
-        <div className="space-y-2 overflow-y-auto pr-1">
-          {isSessionsLoading ? <p className="text-xs text-slate-500">Loading sessions...</p> : null}
-          {sessions.length === 0 && !isSessionsLoading ? <p className="text-xs text-slate-500">No sessions yet.</p> : null}
-
-          {sessions.map((session) => {
-            const selected = session.id === sessionId;
-            return (
+            <div className="flex items-center gap-2">
               <button
-                key={session.id}
                 type="button"
-                onClick={() => void loadSessionHistory(session.id)}
-                className={`w-full rounded-xl border px-3 py-2 text-left transition ${
-                  selected
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white/90 text-slate-800 hover:bg-white"
-                }`}
+                onClick={startNewChat}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/35 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-black/50"
               >
-                <p className="line-clamp-1 text-sm font-semibold">{session.title}</p>
-                <p className={`mt-1 line-clamp-2 text-xs ${selected ? "text-slate-200" : "text-slate-500"}`}>
-                  {session.preview || "No assistant preview yet"}
-                </p>
-                <p className={`mt-1 text-[11px] ${selected ? "text-slate-300" : "text-slate-400"}`}>
-                  {session.messageCount} msgs - {formatSessionTime(session.updatedAt)}
-                </p>
+                <Plus size={14} /> New
               </button>
-            );
-          })}
-        </div>
+
+              <button
+                type="button"
+                onClick={() => setIsDesktopSidebarCollapsed(true)}
+                aria-label="Collapse sessions sidebar"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-black/35 text-white transition hover:bg-black/50"
+              >
+                <ChevronLeft size={15} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!isDesktopSidebarCollapsed ? (
+          <div className="space-y-2 overflow-y-auto pr-1">
+            {isSessionsLoading ? <p className="text-xs text-white/70">Loading sessions...</p> : null}
+            {sessions.length === 0 && !isSessionsLoading ? <p className="text-xs text-white/70">No sessions yet.</p> : null}
+
+            {sessions.map((session) => {
+              const selected = session.id === sessionId;
+              return (
+                <button
+                  key={session.id}
+                  type="button"
+                  onClick={() => void loadSessionHistory(session.id)}
+                  className={`w-full rounded-xl border px-3 py-2 text-left transition ${
+                    selected
+                      ? "border-white/30 bg-white/10 text-white"
+                      : "border-white/10 bg-black/35 text-white/90 hover:bg-black/50"
+                  }`}
+                >
+                  <p className="line-clamp-1 text-sm font-semibold">{session.title}</p>
+                  <p className={`mt-1 line-clamp-2 text-xs ${selected ? "text-white/90" : "text-white/70"}`}>
+                    {session.preview || "No assistant preview yet"}
+                  </p>
+                  <p className={`mt-1 text-[11px] ${selected ? "text-white/75" : "text-white/60"}`}>
+                    {session.messageCount} msgs - {formatSessionTime(session.updatedAt)}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-1 flex-col items-center gap-3 pt-3">
+            <button
+              type="button"
+              onClick={startNewChat}
+              aria-label="Start new chat"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-black/35 text-white transition hover:bg-black/50"
+            >
+              <Plus size={15} />
+            </button>
+            <p className="text-xs text-white/60">{sessions.length}</p>
+          </div>
+        )}
       </aside>
 
-      <div className="flex min-h-screen w-full flex-col">
-        <header className="mb-6 flex items-center justify-between">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <header className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">MovieChat Console</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Conversational Movie Discovery</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/65">MovieChat Console</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">Conversational Movie Discovery</h1>
           </div>
           <div className="flex items-center gap-2">
+            {isDesktopSidebarCollapsed ? (
+              <button
+                type="button"
+                onClick={() => setIsDesktopSidebarCollapsed(false)}
+                className="hidden items-center gap-1 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-white transition hover:bg-black/50 lg:inline-flex"
+              >
+                <ChevronRight size={13} /> Sessions
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 transition hover:bg-white lg:hidden"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-white transition hover:bg-black/50 lg:hidden"
             >
               <History size={13} /> Sessions
             </button>
-            <p className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{statusText}</p>
+            <p className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-white/85">{statusText}</p>
           </div>
         </header>
 
-        <section className="relative flex-1 overflow-hidden rounded-3xl border border-white/50 bg-[linear-gradient(160deg,rgba(255,255,255,0.95),rgba(255,246,228,0.9))] p-4 shadow-[0_24px_70px_-45px_rgba(8,16,44,0.6)] sm:p-6">
-          <div ref={messagesContainerRef} className="h-[62vh] space-y-3 overflow-y-auto pr-1 sm:h-[66vh]">
+        <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-transparent p-1">
+          <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
             {hasOnlyIntro ? (
-              <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/70 p-4 text-sm text-amber-900">
-                Try: "Find me a psychological thriller from the 90s"
+              <div className="flex h-full min-h-70 items-start justify-center px-4 pt-24 sm:pt-28">
+                <p className="text-center text-2xl font-medium tracking-tight text-white/95 sm:text-4xl">Ready to dive in?</p>
               </div>
             ) : null}
 
-            {timeline.map((item, index) => (
+            {visibleTimeline.map((item, index) => (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, y: 10 }}
@@ -526,26 +590,25 @@ export function ChatShell() {
             ))}
           </div>
 
-          <form onSubmit={onSubmit} className="mt-4 flex items-end gap-2 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-sm">
-            <div className="flex min-h-12 flex-1 items-center gap-2 rounded-xl px-2">
-              <MessageSquare size={16} className="text-slate-400" />
+          <form onSubmit={onSubmit} className="sticky bottom-0 z-10 mt-4 flex items-center gap-2 rounded-full border border-white/15 bg-black/35 p-2 backdrop-blur-sm">
+            <div className="flex min-h-12 flex-1 items-center rounded-full px-3">
               <textarea
                 ref={inputRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 onKeyDown={onComposerKeyDown}
-                rows={2}
-                placeholder="Ask for movies by mood, era, genre, or rating threshold..."
-                className="w-full resize-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                rows={1}
+                placeholder="Ask anything"
+                className="max-h-28 w-full resize-none bg-transparent text-lg text-white outline-none placeholder:text-white/50"
               />
             </div>
             <button
               type="submit"
               disabled={!canSend}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-900 transition hover:bg-white disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-300"
+              aria-label="Send message"
             >
               {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <SendHorizontal size={16} />}
-              Send
             </button>
           </form>
         </section>

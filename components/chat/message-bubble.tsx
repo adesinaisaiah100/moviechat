@@ -16,9 +16,11 @@ export function MessageBubble({ item, onWatchTrailer, onSaveMovie, onActionClick
   const isUser = item.role === "user";
   const containerClass = isUser ? "flex justify-end" : "flex justify-start";
   const bubbleBase = "max-w-3xl rounded-2xl px-4 py-3 text-sm shadow-sm";
-  const bubbleTone = isUser ? "bg-slate-900 text-white" : "bg-white/85 text-slate-900 ring-1 ring-slate-200/80";
-  const bubbleError = item.isError ? " ring-rose-300" : "";
-  const textClass = item.isPending ? "whitespace-pre-wrap animate-pulse text-slate-500" : "whitespace-pre-wrap";
+  const bubbleTone = isUser
+    ? "bg-white text-black"
+    : "border border-emerald-700/70 bg-emerald-700 text-white";
+  const bubbleError = item.isError ? " border-rose-700 bg-rose-900/60 text-rose-100" : "";
+  const textClass = item.isPending ? "whitespace-pre-wrap animate-pulse text-emerald-100" : "whitespace-pre-wrap";
 
   return (
     <div className={`w-full ${containerClass}`}>

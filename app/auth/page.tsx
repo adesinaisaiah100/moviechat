@@ -212,30 +212,30 @@ export default function AuthPage() {
   const currentToken = getAuthToken();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-bold text-slate-900">Auth</h1>
-      <p className="mt-1 text-sm text-slate-600">Sign in and manage password flows. Settings now focuses on preferences.</p>
+    <main className="w-full max-w-4xl px-4 py-6 sm:px-6">
+      <h1 className="text-2xl font-bold text-slate-100">Auth</h1>
+      <p className="mt-1 text-sm text-slate-400">Sign in and manage password flows. Settings now focuses on preferences.</p>
 
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm">
+      <section className="mt-6 border-t border-slate-800 pt-4">
         <div className="mb-4 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setMode("signin")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "signin" ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700"}`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "signin" ? "bg-slate-100 text-slate-900" : "border border-slate-700 bg-slate-900 text-slate-300"}`}
           >
             Sign In
           </button>
           <button
             type="button"
             onClick={() => setMode("signup")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "signup" ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700"}`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "signup" ? "bg-slate-100 text-slate-900" : "border border-slate-700 bg-slate-900 text-slate-300"}`}
           >
             Sign Up
           </button>
           <button
             type="button"
             onClick={() => setMode("reset")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "reset" ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700"}`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "reset" ? "bg-slate-100 text-slate-900" : "border border-slate-700 bg-slate-900 text-slate-300"}`}
           >
             Reset Password
           </button>
@@ -248,19 +248,19 @@ export default function AuthPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Email"
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none"
+              className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-sm text-slate-100 outline-none"
             />
             <input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Password"
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none"
+              className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-sm text-slate-100 outline-none"
             />
             <button
               type="submit"
               disabled={!supabaseReady || isBusy}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50"
+              className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-white disabled:opacity-50"
             >
               Sign In
             </button>
@@ -274,19 +274,19 @@ export default function AuthPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Email"
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none"
+              className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-sm text-slate-100 outline-none"
             />
             <input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Password"
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none"
+              className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-sm text-slate-100 outline-none"
             />
             <button
               type="submit"
               disabled={!supabaseReady || isBusy}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50"
+              className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-white disabled:opacity-50"
             >
               Create Account
             </button>
@@ -301,19 +301,19 @@ export default function AuthPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Email for reset link"
-                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none"
+                className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-sm text-slate-100 outline-none"
               />
               <button
                 type="submit"
                 disabled={!supabaseReady || isBusy}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-50"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
               >
                 Send Reset Link
               </button>
             </form>
 
-            <form onSubmit={onUpdatePassword} className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="text-xs text-slate-600">
+            <form onSubmit={onUpdatePassword} className="space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-3">
+              <p className="text-xs text-slate-400">
                 {isRecoveryFlow
                   ? "Recovery session detected. Enter a new password now."
                   : "After opening your reset link, return here and set a new password."}
@@ -323,12 +323,12 @@ export default function AuthPage() {
                 value={newPassword}
                 onChange={(event) => setNewPassword(event.target.value)}
                 placeholder="New password"
-                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none"
+                className="w-full rounded-lg border border-slate-800 bg-slate-950 p-2 text-sm text-slate-100 outline-none"
               />
               <button
                 type="submit"
                 disabled={!supabaseReady || isBusy || newPassword.length < 8}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50"
+                className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-white disabled:opacity-50"
               >
                 Update Password
               </button>
@@ -336,7 +336,7 @@ export default function AuthPage() {
           </div>
         ) : null}
 
-        <div className="mt-4 text-xs text-slate-600">
+        <div className="mt-4 text-xs text-slate-400">
           <p>Supabase ready: {supabaseReady ? "Yes" : "No"}</p>
           <p>Current user: {user?.email ?? "Not signed in"}</p>
           <p>Token synced: {currentToken ? "Yes" : "No"}</p>
@@ -347,14 +347,14 @@ export default function AuthPage() {
             type="button"
             onClick={() => void onSignOut()}
             disabled={!supabaseReady || isBusy}
-            className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+            className="rounded-lg border border-rose-800 bg-rose-950/50 px-4 py-2 text-sm font-semibold text-rose-300 transition hover:bg-rose-950 disabled:opacity-50"
           >
             Sign Out
           </button>
         </div>
 
-        {message ? <p className="mt-3 text-sm text-emerald-700">{message}</p> : null}
-        {error ? <p className="mt-3 text-sm text-rose-700">{error}</p> : null}
+        {message ? <p className="mt-3 text-sm text-emerald-400">{message}</p> : null}
+        {error ? <p className="mt-3 text-sm text-rose-400">{error}</p> : null}
       </section>
     </main>
   );

@@ -26,9 +26,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} antialiased`}>
+      <body className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} flex min-h-dvh flex-col antialiased`}>
         <AppNav />
-        {children}
+        <main className="min-h-0 flex-1">{children}</main>
       </body>
     </html>
   );
